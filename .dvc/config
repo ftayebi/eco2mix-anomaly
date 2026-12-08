@@ -1,7 +1,7 @@
 [core]
     analytics = false
-    remote = dagshub
-['remote "localstore"']
-    url = /home/mina/dvc-storage
+    remote = mydagshub
 ['remote "dagshub"']
     url = https://dagshub.com/appliedmath/eco2mix-anomaly.dvc
+['remote "mydagshub"']
+    url = https://dagshub.com/ftayebi351/eco2mix-anomaly.dvc
