@@ -125,8 +125,8 @@ services:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       # POST /train and /predict start Airflow DAG runs through its REST API
       - AIRFLOW_URL=http://airflow-webserver:8080
-      - AIRFLOW_USER=${AIRFLOW_ADMIN_USER:-admin}
-      - AIRFLOW_PASSWORD=${AIRFLOW_ADMIN_PASSWORD:-}
+      - AIRFLOW_USER=${AIRFLOW_API_USER:-api_service}
+      - AIRFLOW_PASSWORD=${AIRFLOW_API_PASSWORD:-}
       # X-API-Key required on POST /train and /predict (empty = locked, 500)
       - API_KEY=${API_KEY:-}
     # no ports: reachable from your machine only through nginx (:8000)
