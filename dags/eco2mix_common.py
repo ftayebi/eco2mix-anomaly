@@ -26,6 +26,9 @@ DEFAULT_ARGS = {
     "owner": "eco2mix",
     "retries": 1,
     "retry_delay": timedelta(minutes=2),
+    "email": [os.environ["ALERT_EMAIL"]] if os.getenv("ALERT_EMAIL") else [],
+    "email_on_failure": bool(os.getenv("ALERT_EMAIL")),
+    "email_on_retry": False,
 }
 
 
