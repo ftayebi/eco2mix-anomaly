@@ -44,3 +44,27 @@ groups:
         annotations:
           summary: "Data drift detected in the last batch"
           description: "Evidently found drift between the last 7 days and the seasonal reference (input_drift_share={{ with query \"max(input_drift_share)\" }}{{ . | first | value | printf \"%.2f\" }}{{ end }}). Check the drift report in models/drift/ and the Grafana drift panels."
+
+      - alert: ApiHighErrorRate
+        # Share of API requests answered with a server error (5xx) over 5 minutes.
+        # 4xx (bad input, missing/wrong API key) are client errors and do not count.
+        expr: |
+          sum(rate(api_requests_total{status_code=~"5.."}[5m]))
+            / sum(rate(api_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of API requests fail with a server error"
+          description: "{{ $value | humanizePercentage }} of API requests returned 5xx in the last 5 minutes. Check the API logs: docker compose logs api --tail 100"
+
+      - alert: ApiAuthFailuresSpike
+        # Many requests with a missing (401) or wrong (403) X-API-Key:
+        # a client with an old key, or someone guessing keys.
+        expr: sum(increase(api_requests_total{status_code=~"401|403"}[10m])) > 20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Many rejected API keys in the last 10 minutes"
+          description: "{{ $value | printf \"%.0f\" }} requests with a missing or wrong X-API-Key in 10 minutes. Check which client sends them (nginx access log) and rotate API_KEY if it may have leaked."
