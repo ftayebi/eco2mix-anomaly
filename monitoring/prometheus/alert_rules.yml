@@ -31,3 +31,16 @@ groups:
         annotations:
           summary: "No new data for more than 36 hours"
           description: "No new half-hour was added in the last 36 hours (batch_dag paused or failing, no new day at RTE, or batches rejected by validate). Check batch_dag in Airflow and data/rejected/."
+
+      - alert: DriftDetected
+        # The drift task of batch_dag (Evidently) sets drift_detected to 1 when
+        # the last 7 days differ from the seasonal reference (input or prediction).
+        # Grafana has the detailed InputDrift / PredictionDrift alerts; this rule
+        # makes drift visible in Prometheus too.
+        expr: max(drift_detected) == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Data drift detected in the last batch"
+          description: "Evidently found drift between the last 7 days and the seasonal reference (input_drift_share={{ with query \"max(input_drift_share)\" }}{{ . | first | value | printf \"%.2f\" }}{{ end }}). Check the drift report in models/drift/ and the Grafana drift panels."
