@@ -41,6 +41,7 @@ groups:
         # makes drift visible in Prometheus too.
         expr: max(drift_detected) == 1
         for: 5m
+        keep_firing_for: 1h   # batch_dag rewrites the drift result each run: do not resolve on a short gap
         labels:
           severity: warning
         annotations:

@@ -30,3 +30,21 @@ from `AIRFLOW_API_PASSWORD` in `.env`. Each user needs a different e-mail addres
 
 `airflow users reset-password` fails with a SQLAlchemy error. To change a password,
 delete the user and create it again with the same username.
+
+## MLflow UI login (Nginx basic auth)
+
+MLflow has no login of its own, so Nginx asks for one on port 5000.
+Internal services (api, trainer, Airflow tasks) talk to `http://mlflow:5000`
+inside the Docker network and are not affected.
+
+Create the password file once (it is gitignored):
+
+```bash
+read -s "PW?MLflow UI password: "; echo
+printf "mlflow:%s\n" "$(openssl passwd -apr1 "$PW")" > docker/nginx/.htpasswd
+unset PW
+docker compose up -d nginx
+```
+
+A script on the host that uses `http://localhost:5000` sends the login with
+`MLFLOW_TRACKING_USERNAME=mlflow` and `MLFLOW_TRACKING_PASSWORD=...`.
