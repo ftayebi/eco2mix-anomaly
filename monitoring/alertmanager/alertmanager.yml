@@ -19,6 +19,9 @@ route:
       receiver: email-critical
       group_wait: 10s
       repeat_interval: 1h
+    - matchers: [severity="info"]
+      receiver: email-info
+      repeat_interval: 168h
 
 receivers:
   - name: email-critical
@@ -33,6 +36,12 @@ receivers:
         send_resolved: true
         headers:
           Subject: '[warning] eco2mix: {{ .CommonLabels.alertname }} ({{ .Status }})'
+  - name: email-info
+    email_configs:
+      - to: ftayebi351@gmail.com
+        send_resolved: false
+        headers:
+          Subject: '[info] eco2mix: {{ .CommonLabels.alertname }}'
 
 # When the API is down, its error-rate alert is only a symptom: do not send both.
 inhibit_rules:

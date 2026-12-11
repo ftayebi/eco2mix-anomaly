@@ -1,0 +1,17 @@
+# Grafana sends its ML alerts to the same Alertmanager as Prometheus,
+# so all alerts are routed by severity in one place (monitoring/alertmanager/).
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: alertmanager
+    receivers:
+      - uid: eco2mix-alertmanager
+        type: prometheus-alertmanager
+        settings:
+          url: http://alertmanager:9093
+
+policies:
+  - orgId: 1
+    receiver: alertmanager
+    group_by: [grafana_folder, alertname]
