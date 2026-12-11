@@ -40,3 +40,4 @@ mlruns/
 
 # batches rejected by the validate task (data, not code)
 data/rejected/
+monitoring/alertmanager/smtp_password

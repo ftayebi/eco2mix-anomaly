@@ -1,0 +1,40 @@
+# Routes Prometheus alerts by severity (labels set in prometheus/alert_rules.yml).
+# critical: e-mail at once, repeated every hour while it lasts.
+# warning:  e-mail grouped, repeated every 12 hours.
+global:
+  smtp_smarthost: smtp.gmail.com:587
+  smtp_from: ftayebi351@gmail.com
+  smtp_auth_username: ftayebi351@gmail.com
+  smtp_auth_password_file: /etc/alertmanager/smtp_password   # gitignored, see docs
+  smtp_require_tls: true
+
+route:
+  receiver: email-warning
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: email-critical
+      group_wait: 10s
+      repeat_interval: 1h
+
+receivers:
+  - name: email-critical
+    email_configs:
+      - to: ftayebi351@gmail.com
+        send_resolved: true
+        headers:
+          Subject: '[CRITICAL] eco2mix: {{ .CommonLabels.alertname }} ({{ .Status }})'
+  - name: email-warning
+    email_configs:
+      - to: ftayebi351@gmail.com
+        send_resolved: true
+        headers:
+          Subject: '[warning] eco2mix: {{ .CommonLabels.alertname }} ({{ .Status }})'
+
+# When the API is down, its error-rate alert is only a symptom: do not send both.
+inhibit_rules:
+  - source_matchers: [alertname="ApiDown"]
+    target_matchers: [alertname="ApiHighErrorRate"]
