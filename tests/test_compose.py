@@ -83,7 +83,14 @@ def test_prometheus_scrapes_api_and_node_exporter():
 def test_alert_rules_exist():
     rules = yaml.safe_load((MONITORING / "prometheus" / "alert_rules.yml").read_text())
     alerts = {r["alert"]: r for g in rules["groups"] for r in g["rules"]}
-    assert set(alerts) == {"ApiDown", "NoNewData"}
+    assert set(alerts) == {"ApiDown", "NoNewData", "DriftDetected", "ApiHighErrorRate",
+                           "ApiAuthFailuresSpike", "ApiHighLatency"}
+    for name, rule in alerts.items():
+        # Alertmanager routes by severity: an unknown value would go to the wrong inbox.
+        assert rule["labels"]["severity"] in {"critical", "warning", "info"}, name
+        # Every alert must link to a runbook that exists in docs/runbooks/.
+        runbook = rule["annotations"]["runbook_url"].split("/blob/main/", 1)[1]
+        assert (MONITORING.parent / runbook).is_file(), name
     assert "data_updated_timestamp_seconds" in alerts["NoNewData"]["expr"]
 
 
