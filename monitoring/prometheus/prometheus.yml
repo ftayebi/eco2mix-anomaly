@@ -30,6 +30,11 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
+  # Nginx gateway: connections and requests (also the ones rejected before the API, e.g. 429).
+  - job_name: nginx
+    static_configs:
+      - targets: ["nginx-exporter:9113"]
+
 # Send firing alerts to Alertmanager, which e-mails them by severity.
 alerting:
   alertmanagers:

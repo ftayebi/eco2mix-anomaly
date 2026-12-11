@@ -300,6 +300,13 @@ services:
       timeout: 5s
     restart: unless-stopped
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.2
+    # Reads nginx stub_status (connections, requests) and serves it as Prometheus metrics on :9113.
+    command: ["--nginx.scrape-uri=http://nginx:8081/stub_status"]
+    depends_on: [nginx]
+    restart: unless-stopped
+
 volumes:
   airflow-db-data:
   prometheus-data:
