@@ -179,6 +179,8 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle   # allows: curl -X POST localhost:9090/-/reload
+      - --web.external-url=http://localhost:9090   # links in alert e-mails
     # no ports: reachable from this machine only through nginx (127.0.0.1:9090)
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -292,6 +294,7 @@ services:
     volumes:
       - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - ./monitoring/alertmanager/smtp_password:/etc/alertmanager/smtp_password:ro
+      - alertmanager-data:/alertmanager   # remembers sent notifications across restarts
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9093/-/healthy"]
       interval: 15s
@@ -301,4 +304,5 @@ services:
 volumes:
   airflow-db-data:
   prometheus-data:
+  alertmanager-data:
   grafana-data:

@@ -32,6 +32,7 @@ groups:
         for: 0s
         labels: {severity: critical, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/data-quality-failed.md"
           summary: The last batch failed the data quality checks
           description: The batch was moved to data/rejected/ and was not scored. Check the validate task log in Airflow (batch_dag).
 
@@ -58,6 +59,7 @@ groups:
         for: 0s
         labels: {severity: warning, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/drift.md"
           summary: The new data differs from the same weeks of earlier years
           description: Alert only, no automatic retraining (drift can come from corrupted data or a real change). Open the Evidently report in models/drift/reports/, check the rolling recall, then decide whether to retrain (POST /train).
 
@@ -84,6 +86,7 @@ groups:
         for: 0s
         labels: {severity: warning, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/drift.md"
           summary: The model's z-scores are distributed differently than usual
           description: Prediction drift score above 0.2. Alert only; compare with the rolling recall before retraining.
 
@@ -110,6 +113,7 @@ groups:
         for: 0s
         labels: {severity: warning, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/model-recall-low.md"
           summary: The model caught less than 70 % of the weekday holidays of the last year
           description: Model quality on live data dropped (model_recall_rolling < 0.7). Retrain and compare (promote-or-reject protects the champion).
 
@@ -136,6 +140,7 @@ groups:
         for: 0s
         labels: {severity: warning, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/false-alarms-high.md"
           summary: More than one non-holiday alert day per week (last 28 days)
           description: Upper bound (some can be real events). Check the days in models/anomaly_days.csv before changing the threshold or retraining.
 
@@ -162,6 +167,7 @@ groups:
         for: 0s
         labels: {severity: warning, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/alert-load-high.md"
           summary: The champion raised alerts on more than 3 of the last 7 days
           description: Business KPI (operator alert load, alert fatigue). Review the threshold K or the flagged days.
 
@@ -189,5 +195,6 @@ groups:
         for: 0s
         labels: {severity: info, team: eco2mix}
         annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/new-champion.md"
           summary: A new champion model is in use
           description: A retraining was promoted (promote-or-reject). Check the new version in MLflow; rollback = move the alias @champion to the previous version.
