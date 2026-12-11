@@ -73,3 +73,16 @@ groups:
           runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/api-auth-failures.md"
           summary: "Many rejected API keys in the last 10 minutes"
           description: "{{ $value | printf \"%.0f\" }} requests with a missing or wrong X-API-Key in 10 minutes. Check which client sends them (nginx access log) and rotate API_KEY if it may have leaked."
+
+      - alert: ApiHighLatency
+        # SLO (docs/slo.md): 95% of API requests answered in under 250 ms.
+        # /metrics is not counted by the middleware.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(api_request_duration_seconds_bucket[5m]))) > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          runbook_url: "https://github.com/ftayebi/eco2mix-anomaly/blob/main/docs/runbooks/api-high-latency.md"
+          summary: "API p95 latency above 250 ms"
+          description: "95% of API requests took up to {{ $value | humanizeDuration }} over the last 5 minutes (SLO: < 250 ms)."

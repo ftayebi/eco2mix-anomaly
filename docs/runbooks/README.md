@@ -9,6 +9,7 @@ All alerts are e-mailed by Alertmanager by severity (see `monitoring/alertmanage
 | ApiDown | Prometheus | critical | [api-down](api-down.md) |
 | ApiHighErrorRate | Prometheus | critical | [api-high-error-rate](api-high-error-rate.md) |
 | ApiAuthFailuresSpike | Prometheus | warning | [api-auth-failures](api-auth-failures.md) |
+| ApiHighLatency | Prometheus | warning | [api-high-latency](api-high-latency.md) |
 | NoNewData | Prometheus | warning | [no-new-data](no-new-data.md) |
 | DriftDetected | Prometheus | warning | [drift](drift.md) |
 | DataQualityFailed | Grafana | critical | [data-quality-failed](data-quality-failed.md) |
