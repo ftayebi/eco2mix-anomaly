@@ -1,6 +1,6 @@
 # Grid anomaly detection (France, RTE éCO2mix)
 
-[![CI](https://github.com/appliedmath/eco2mix-anomaly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/appliedmath/eco2mix-anomaly/actions/workflows/ci.yml)
+[![CI](https://github.com/ftayebi/eco2mix-anomaly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ftayebi/eco2mix-anomaly/actions/workflows/ci.yml)
 
 Detects abnormal behaviour in French national electricity consumption at
 30-minute resolution, and runs the whole lifecycle as an MLOps pipeline:
@@ -23,6 +23,30 @@ whom, flows, design decisions) · [CI/CD strategy](docs/cicd_strategy.md)
 **Shortcuts:** `make help` lists short commands (`make up`, `make test`,
 `make check`, `make presentation`, `make k8s`, …); each one is a normal
 command from this README.
+| **Dec 2026** | Independent continuation: alert routing by severity (Alertmanager, e-mail), runbooks for every alert, SLO doc, Prometheus alerts for drift / error rate / latency / rejected API keys, Airflow e-mail alerts and role-based users, MLflow UI login and Nginx metrics, secret scan of the git history | ✅ done |
+
+## Team and contributions
+
+Built by **Fatemeh Tayebi** and **Mina Nadaf** as the final project of the MLOps
+course (mentor: Kilyan Poilly, November 2026), then continued by Fatemeh in this
+repository. The state presented at the defence is tagged
+[`v1.0-defence`](https://github.com/ftayebi/eco2mix-anomaly/tree/v1.0-defence); everything after it was added by Fatemeh alone.
+
+**Together, in parallel:** Docker Compose services, MLflow tracking and the
+promote-or-reject Model Registry, DVC data versioning on DagsHub and the Airflow
+DAGs. We often built the same part in parallel before splitting the work; the
+version merged into `main` was committed by Mina, and Fatemeh's parallel
+implementation is kept on the branch `grid-anomaly`.
+
+**Fatemeh Tayebi:** model and API half of Phase 1 (detector, baselines, FastAPI),
+detector comparison in MLflow (`src/models/compare.py`), DVC pipeline (`dvc.yaml`),
+CI with GitHub Actions (ruff, pytest, Docker builds), API key security (`X-API-Key`),
+live RTE data in `batch_dag`, the `validate` and Evidently drift tasks, the
+Streamlit dashboard, monitoring plan and ethics/security notes; after the defence,
+alone in this repository: everything in the *Dec 2026* row above.
+
+**Mina Nadaf:** data half of Phase 1 (collection and processing), Prometheus/Grafana
+stack and the Grafana ML alerts, NGINX gateway, scaling and Kubernetes manifests.
 
 ## Architecture
 
@@ -489,6 +513,25 @@ docker compose up -d --force-recreate nginx  # nginx gets the ports 3000 and 909
 curl -s localhost:9090/api/v1/targets | python3 -c "import json,sys; [print(t['labels']['job'], t['health']) for t in json.load(sys.stdin)['data']['activeTargets']]"
 ```
 
+## Alerting: Alertmanager, runbooks and SLOs
+
+All 13 alerts (6 Prometheus system alerts in `monitoring/prometheus/alert_rules.yml`,
+7 Grafana ML alerts) go to one **Alertmanager**, which e-mails them by severity:
+
+| Severity | Behaviour |
+|---|---|
+| `critical` | e-mail at once, repeated every hour while it lasts |
+| `warning` | grouped, repeated every 12 hours |
+| `info` | one e-mail (e.g. a new champion model) |
+
+- Every alert has a **runbook** (`docs/runbooks/`): meaning, causes, checks, fix.
+- Thresholds come from the **SLOs** in `docs/slo.md` (availability, 5xx rate,
+  p95 latency, data freshness, recall, false alarms per week).
+- Known, reviewed alerts are silenced instead of deleted:
+  `docker compose exec alertmanager amtool silence add ...`
+- Rules are reloaded without a restart: `curl -X POST localhost:9090/-/reload`.
+- Airflow e-mails every failed task (Gmail SMTP, settings in `.env`).
+
 ## Scaling: several API containers, Docker Compose and Kubernetes
 
 The API is **stateless** (it reads the champion's results and the data, it never
@@ -572,6 +615,12 @@ Config: `docker/nginx/default.conf`. After changing it:
 `docker compose up -d --force-recreate nginx` (a `restart` can keep the old
 mounted file on Docker Desktop/WSL).
 
+Additions after the course: the MLflow UI on port 5000 asks for a login
+(Nginx basic auth; MLflow itself has none), and Nginx's own metrics
+(`stub_status` on the internal port 8081) are read by `nginx-exporter` into
+Prometheus, so requests rejected before the API (e.g. `429`) are visible too.
+Access control for all UIs: `docs/access_control.md`.
+
 ## Development without Docker
 
 ```bash
@@ -616,3 +665,15 @@ lock file (`statsforecast 2.0.3` requires `scipy < 1.16`); our own code uses
   object storage (e.g. MinIO locally, or AWS S3) for both DVC and MLflow artifacts.
 - The job endpoints are protected by an API key; JWT with roles would be the production step.
 - The DAG tasks still run as root inside the trainer container, so files in `models/` belong to root on the host (to fix with the host user id).
+
+## Roadmap
+
+- Deploy on a cloud VM (AWS) with HTTPS (Let's Encrypt) behind the Nginx gateway.
+- Save the Evidently HTML report as an MLflow artifact and use Evidently test
+  suites as an extra gate before promoting a model.
+- Evidently workspace: one snapshot per batch run to browse the drift history.
+- Retraining trigger: drift **and** a drop in rolling recall start `retrain_dag`,
+  trained on a sliding window; confirmed anomaly days fed back as reference events.
+- Verify load balancing across scaled API replicas (Prometheus already scrapes
+  each replica separately).
+- Airflow 3 upgrade; central logs (Loki) and tracing (OpenTelemetry).
