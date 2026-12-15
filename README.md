@@ -33,7 +33,7 @@ repository. The state presented at the defence is tagged
 [`v1.0-defence`](https://github.com/ftayebi/eco2mix-anomaly/tree/v1.0-defence); everything after it was added by Fatemeh alone.
 
 **Together, in parallel:** Docker Compose services, MLflow tracking, DVC data
-versioning on DagsHub, the Airflow DAGs and the monitoring metrics. We built
+versioning on DagsHub and the monitoring metrics. We built
 these parts together or in parallel; most versions in `main` were committed by
 Mina. Fatemeh's parallel Compose / MLflow / DVC implementation is on the branch
 `grid-anomaly`, her additions to `batch_dag` (live data, validate, drift) are
@@ -43,15 +43,21 @@ implemented by Mina.
 **Fatemeh Tayebi:** model and API half of Phase 1 (MSTL detector, baselines,
 reference events, FastAPI), the Postgres-backed MLflow server and the detector
 comparison in MLflow (`src/models/compare.py`), DVC pipeline (`dvc.yaml`), CI with
-GitHub Actions (ruff, pytest, Docker builds), API key security (`X-API-Key`), live
-RTE data in `batch_dag`, the `validate` and Evidently drift tasks, the Streamlit
-dashboard, monitoring plan and ethics/security notes, the defence slides and the
-MLflow part of the presentation (tracking, comparison, registry and champion
-model); after the defence, alone in this repository: everything in the *Dec 2026*
-row above.
+GitHub Actions (ruff, pytest, Docker builds of the api, trainer and Airflow images,
+CI badge), API key security (`X-API-Key`); in Airflow, the `batch_dag` tasks for
+live RTE data, `validate` (rejected batches moved to `data/rejected/`) and
+Evidently drift (seasonal reference, input and prediction drift, rolling recall
+and false alarms per week); the Streamlit operator app (user and admin tabs,
+served behind NGINX), monitoring plan and ethics/security notes, the Phase 4
+README, the 12-page presentation app and defence slides, and the MLflow part of
+the presentation (tracking, comparison, registry and champion model). After the
+defence, alone in this repository: Airflow e-mail alerts on failed tasks,
+role-based Airflow users with a dedicated `api_service` user, the `airflow.sh`
+shortcut, and everything else in the *Dec 2026* row above.
 
-**Mina Nadaf:** data half of Phase 1 (collection and processing), the API
-endpoints that start the Airflow DAGs (`POST /train`, `/predict`), the MLflow
+**Mina Nadaf:** data half of Phase 1 (collection and processing), the Airflow DAG setup
+(`batch_dag`, `retrain_dag`, DockerOperator) and the API endpoints that start
+them (`POST /train`, `/predict`), the MLflow
 Model Registry with the promote-or-reject gate, the batch prediction pipeline,
 the Prometheus/Grafana stack with 4 dashboards and 9 alerts, the NGINX gateway
 with rate limits, and scaling with Kubernetes.
